@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Callback app - hosting test</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; line-height: 1.5; }
+    h1 { font-size: 1.1rem; margin: 0 0 4px; }
+    p { margin: 0 0 12px; max-width: 60ch; }
+    table { border-collapse: collapse; width: 100%; max-width: 60ch; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #8884; vertical-align: top; }
+    th { font-weight: 600; width: 12ch; }
+    .ok { color: #0a7d32; font-weight: 600; }
+    .no { color: #b3261e; font-weight: 600; }
+    @media (prefers-color-scheme: dark) { .ok { color: #5fd38a; } .no { color: #ff8a80; } }
+  </style>
+</head>
+<body>
+  <h1>Callback app: hosting test</h1>
+  <p>If you can read this inside Genesys Cloud, hosting and framing work.</p>
+
+  <table>
+    <tr><th>Page loaded</th><td class="ok">Yes</td></tr>
+    <tr><th>Inside an iframe</th><td id="iframe"></td></tr>
+    <tr><th>gcHostOrigin</th><td id="host"></td></tr>
+    <tr><th>gcTargetEnv</th><td id="env"></td></tr>
+    <tr><th>pcUsePopupAuth</th><td id="popup"></td></tr>
+    <tr><th>Page URL</th><td id="url"></td></tr>
+  </table>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const show = (id, value) => {
+      const el = document.getElementById(id);
+      // Tokens that Genesys did not replace still look like {{name}}
+      const missing = !value || /^{{.*}}$/.test(value);
+      el.textContent = missing ? "not provided" : value;
+      el.className = missing ? "no" : "ok";
+    };
+
+    const inFrame = window.self !== window.top;
+    const frameCell = document.getElementById("iframe");
+    frameCell.textContent = inFrame ? "Yes" : "No (opened directly)";
+    frameCell.className = inFrame ? "ok" : "";
+
+    show("host", params.get("gcHostOrigin"));
+    show("env", params.get("gcTargetEnv"));
+    show("popup", params.get("pcUsePopupAuth"));
+    document.getElementById("url").textContent = window.location.href;
+  </script>
+</body>
+</html>
